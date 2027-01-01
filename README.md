@@ -102,6 +102,15 @@ The JSONL export downloads memory pages from `/v1/memories`; it does not write a
 - `POST /v1/think` is server-wide and has no row-namespace parameter. The dashboard requires **All namespaces** before running it.
 - Trigger actions and trigger history are node-local in the current server contract; use them with that operational scope in mind.
 
+## Engineering and operations guides
+
+- [Architecture](docs/architecture.md)
+- [YantrikDB HTTP integration and contract limits](docs/yantrikdb-integration.md)
+- [Synchronization and freshness model](docs/synchronization.md)
+- [Security model](docs/security.md)
+- [Operations and troubleshooting](docs/operations.md)
+- [Supabase Auth setup](docs/supabase-auth.md)
+
 ## Persistent service
 
 ### macOS LaunchAgent
