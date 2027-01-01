@@ -8,6 +8,7 @@ surface; unsupported operations are reported by the FastAPI layer as explicit
 """
 from __future__ import annotations
 
+import ipaddress
 import os
 from typing import Any
 from urllib.parse import quote, urlsplit
@@ -47,6 +48,21 @@ class HTTPBackend:
             or parsed.fragment
         ):
             raise ValueError("YANTRIKDB_SERVER_URL must be an http(s) URL without credentials, query, or fragment")
+
+        if parsed.scheme == "http":
+            hostname = (parsed.hostname or "").lower().rstrip(".")
+            try:
+                is_loopback = ipaddress.ip_address(hostname).is_loopback
+            except ValueError:
+                is_loopback = hostname == "localhost"
+            allow_insecure_http = os.environ.get("YANTRIKDB_ALLOW_INSECURE_HTTP", "").strip().lower() in {
+                "1", "true", "yes", "on",
+            }
+            if not is_loopback and not allow_insecure_http:
+                raise ValueError(
+                    "YANTRIKDB_SERVER_URL must use https for non-loopback hosts; "
+                    "set YANTRIKDB_ALLOW_INSECURE_HTTP=true only on a trusted, isolated network"
+                )
 
         self.base_url = candidate
         self._token = token.strip()
