@@ -45,5 +45,11 @@ jobs:
         run: |
           npm ci
           npm run build:css
+      - name: Audit Python dependencies
+        run: |
+          python -m pip install pip-audit
+          pip-audit
+      - name: Audit npm dependencies
+        run: npm audit --audit-level=high
       - name: Tests
         run: python -m pytest -q
