@@ -235,7 +235,7 @@ def test_hygiene_marks_unavailable_feedback_as_unknown(stub_backend: StubBackend
 
 def test_namespace_scoped_think_is_not_reported_as_supported(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(dashboard, "ADMIN_MODE_ENV", True)
-    backend = HTTPBackend("http://server:7438")
+    backend = HTTPBackend("https://server:7438")
     monkeypatch.setattr(dashboard, "HTTP_BACKEND", backend)
     client = TestClient(dashboard.app)
     response = client.post("/api/think", json={"namespace": "project-alpha"})
