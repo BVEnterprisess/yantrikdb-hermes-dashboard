@@ -2,7 +2,7 @@
 
 The dashboard is a client of a separately managed YantrikDB HTTP server. It
 never opens a local YantrikDB store and never sends the server token to the
-browser. The endpoint mappings here follow the YantrikDB server v0.20.0 HTTP
+browser. The endpoint mappings here follow the YantrikDB server v0.25.1 HTTP
 surface; unsupported operations are reported by the FastAPI layer as explicit
 501 responses rather than being simulated locally.
 """
