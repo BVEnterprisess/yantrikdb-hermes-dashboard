@@ -4,27 +4,52 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  smoke:
+  quality:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: ${{ matrix.python-version }}
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: "20"
       - name: Install Python dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -e '.[dev]'
+          python -m pip install -e ".[dev]"
       - name: Python syntax check
-        run: python -m py_compile app.py
+        run: python -m py_compile app.py backend.py scripts/generate_mock_screenshots.py
       - name: JavaScript syntax check
         run: |
           node --check static/app.js
           node --check static/auth.js
+      - name: Shell syntax check
+        run: bash -n scripts/*.sh
+      - name: Build frontend CSS
+        run: |
+          npm ci
+          npm run build:css
+      - name: Audit Python dependencies
+        run: |
+          python -m pip install pip-audit
+          pip-audit
+      - name: Audit npm dependencies
+        run: npm audit --audit-level=high
       - name: Tests
-        run: python -m pytest
+        run: python -m pytest -q
